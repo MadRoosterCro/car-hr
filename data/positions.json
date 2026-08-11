@@ -1,0 +1,118 @@
+[
+  {
+    "employer": "Kotei d.o.o.",
+    "role": "Owner & Consultant",
+    "start": "2024-06",
+    "end": "Present",
+    "engagements": [
+      {
+        "client": "breezesim.com",
+        "title": "Tech Lead",
+        "location": "London, UK",
+        "description": "Leading the greenfield native mobile app effort while maintaining and improving the existing web app and delivery processes.",
+        "stack": [
+          "React Native",
+          "Shopify",
+          "Klaviyo",
+          "eSIM/GSMA APIs",
+          "AWS",
+          "Cloudflare"
+        ]
+      },
+      {
+        "client": "banzai.io",
+        "title": "Engineering Manager",
+        "location": "Seattle, US",
+        "description": "Led a cross-functional team building data-driven marketing & sales products.",
+        "stack": ["Next.js", "TypeScript", "tRPC", "MongoDB", "CircleCI", "AWS"]
+      },
+      {
+        "client": "tiketti.fi",
+        "title": "Senior Software Engineer",
+        "location": "Helsinki, FI",
+        "description": "Built a no-code page builder for an event-ticketing platform.",
+        "stack": [
+          "Next.js",
+          "HonoJS",
+          "PostgreSQL",
+          "Cloudflare",
+          "AWS",
+          "Terraform",
+          "Shadcn"
+        ]
+      },
+      {
+        "client": "VytalAssets.com",
+        "title": "Frontend Team Lead",
+        "location": "Boston, MA",
+        "description": "Led a distributed frontend architecture for a US healthcare SaaS.",
+        "stack": [
+          "React",
+          "React-Query",
+          "GraphQL",
+          "Zustand",
+          "MUI",
+          "SignalR"
+        ]
+      }
+    ]
+  },
+  {
+    "employer": "BitLegion",
+    "role": "Senior Software Engineer",
+    "note": "Contract",
+    "start": "2021-10",
+    "end": "2024-07",
+    "engagements": [
+      {
+        "client": "YieldBricks",
+        "title": "Principal Engineer",
+        "description": "On-chain real-estate tokenization platform.",
+        "stack": [
+          "Next.js",
+          "Zustand",
+          "Tailwind",
+          "Zod",
+          "AWS",
+          "Wagmi",
+          "Framer Motion"
+        ]
+      },
+      {
+        "client": "TradeLocker",
+        "title": "Senior Software Engineer",
+        "description": "Frontend architecture and UI for a trading platform.",
+        "stack": ["Next.js", "React-Query", "Zod", "ChakraUI", "Amplitude"]
+      },
+      {
+        "client": "NFraction",
+        "title": "Software Engineer",
+        "description": "Designed and built an NFT-minting platform with analytics tracking.",
+        "stack": ["React", "Redux", "Amplitude", "Tailwind"]
+      }
+    ]
+  },
+  {
+    "employer": "Serapion GmbH",
+    "role": "Back-End Developer",
+    "start": "2021-03",
+    "end": "2021-10",
+    "description": "Back-end services and daily delivery.",
+    "stack": [
+      "Node.js",
+      "NestJS",
+      "Firebase",
+      "MongoDB",
+      "PostgreSQL",
+      "RabbitMQ"
+    ]
+  },
+  {
+    "employer": "123 Design",
+    "role": "Front-End Web Developer",
+    "start": "2016-02",
+    "end": "2021-03",
+    "description": "Planned, built and presented client websites end to end.",
+    "stack": ["React", "Angular", "CMS platforms"]
+  }
+]
