@@ -1,1 +1,9 @@
 theme: jekyll-theme-midnight
+
+# Setting `exclude` replaces Jekyll's defaults, so the usual dev-tooling paths
+# are repeated here alongside the Worker source.
+exclude:
+  - worker/
+  - node_modules/
+  - package.json
+  - package-lock.json

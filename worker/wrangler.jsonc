@@ -1,0 +1,13 @@
+{
+  "name": "car-hr-counter",
+  "main": "counter.js",
+  "compatibility_date": "2026-08-11",
+  // Created by `wrangler kv namespace create COUNTER`.
+  "kv_namespaces": [
+    { "binding": "COUNTER", "id": "d0c04f60ccdc4e089d317fe56c3f7a37" },
+  ],
+  // Wrangler creates the proxied DNS record for this hostname in the car.hr
+  // zone on deploy. The apex stays DNS-only so GitHub Pages keeps serving it.
+  "routes": [{ "pattern": "count.car.hr", "custom_domain": true }],
+  "observability": { "enabled": true },
+}

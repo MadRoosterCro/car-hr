@@ -2,6 +2,8 @@
   "use strict";
 
   const POSITIONS_URL = "./data/positions.json";
+  const HITS_URL = "https://count.car.hr";
+  const HITS_SEEN_KEY = "carhr:hits-seen";
   const REVEAL_STAGGER_MS = 55;
   const REVEAL_STAGGER_CAP = 6;
 
@@ -159,12 +161,62 @@
     };
   }
 
+  // Visitor counter (see worker/). Deliberately quiet: a near-invisible footer
+  // number that surfaces on hover, plus a console line for anyone who opens
+  // devtools. Failures are swallowed rather than logged — a dead endpoint must
+  // not print an error into the console this feature writes to.
+  async function loadHitCount() {
+    const node = document.getElementById("hits");
+    if (!node) return;
+
+    const today = new Date().toISOString().slice(0, 10);
+    let countedToday = false;
+    try {
+      countedToday = window.localStorage.getItem(HITS_SEEN_KEY) === today;
+    } catch {
+      // Storage can throw (Safari private mode). The Worker dedupes by hashed
+      // IP anyway, so a missed local flag only costs one extra request.
+    }
+
+    try {
+      const res = countedToday
+        ? await fetch(HITS_URL, { cache: "no-store" })
+        : await fetch(`${HITS_URL}/hit`, { method: "POST", cache: "no-store" });
+      if (!res.ok) return;
+
+      const { total, counted } = await res.json();
+      if (!Number.isFinite(total) || total <= 0) return;
+
+      try {
+        window.localStorage.setItem(HITS_SEEN_KEY, today);
+      } catch {
+        // Same as above; the flag is an optimisation, not a correctness need.
+      }
+
+      const pretty = total.toLocaleString("en-US");
+      node.textContent = `· ${pretty}`;
+      node.title = `${pretty} visits`;
+      node.hidden = false;
+
+      console.log(
+        `%ccar.hr%c  ${counted ? `you are visitor no. ${pretty}` : `${pretty} visits so far`}`,
+        "font-weight:700;letter-spacing:0.08em",
+        "color:#7a746c",
+      );
+    } catch {
+      // Offline, blocked, or the Worker is down: leave the footer as-is.
+    }
+  }
+
   async function load() {
     const year = document.getElementById("year");
     if (year) year.textContent = String(new Date().getFullYear());
 
     const observe = createRevealer();
     observe(Array.from(document.querySelectorAll("[data-reveal]")));
+
+    // Fire-and-forget: the counter must never delay or block the page content.
+    void loadHitCount();
 
     const container = document.getElementById("positions");
     if (!container) return;

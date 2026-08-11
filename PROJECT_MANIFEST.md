@@ -13,8 +13,10 @@ On conflict: this file wins on project facts; `CLAUDE.md` wins on process.
 - **Primary users:** Recruiters, hiring managers, and professional contacts
   visiting the public site.
 - **Load-bearing constraint:** Served as static files by GitHub Pages at the
-  custom domain `www.kotei.hr` (`CNAME`). No server-side runtime; everything
-  must work as plain static assets fetched by the browser.
+  custom domain `car.hr` (`CNAME`). No server-side runtime; everything must
+  work as plain static assets fetched by the browser. The one exception is the
+  visitor counter, which lives in a separate Cloudflare Worker (`worker/`) that
+  is deployed by hand and is not part of the Pages build.
 
 ## 2. Platform & Tooling
 
@@ -30,6 +32,10 @@ On conflict: this file wins on project facts; `CLAUDE.md` wins on process.
   `python3 -m http.server` from the repo root, then open `index.html`.
   Production is served by GitHub Pages directly from `main`. `node_modules/` is
   git-ignored; run `npm install` to restore dev tooling.
+- **Worker build / deploy:** `worker/` is deployed separately with
+  `npx wrangler@4 deploy` from that folder (config: `worker/wrangler.jsonc`).
+  Wrangler is invoked on demand and is not a repo dependency. Full steps and
+  free-tier limits: `worker/README.md`.
 - **Typecheck:** None.
 - **Lint:** None.
 - **Formatter:** Prettier (`prettier` devDependency). Config in `.prettierrc`
@@ -59,10 +65,13 @@ Adding either requires user approval and a manifest update.
   `fetch` for positions with try/catch fallback UI; an IntersectionObserver
   reveals `[data-reveal]` elements once on scroll (immediate-reveal fallback).
 - **External resources:** Google Fonts (Instrument Serif, Libre Franklin, Space
-  Mono) loaded from `fonts.googleapis.com` per visit.
+  Mono) loaded from `fonts.googleapis.com` per visit; `https://count.car.hr`
+  (own Cloudflare Worker) for the visitor count, called once per page load.
 - **Deployment:** Push to `main` on GitHub triggers GitHub Pages publish.
-  `_config.yml` sets a Jekyll theme, but the live page is hand-authored static
-  HTML rather than Jekyll-templated content.
+  `_config.yml` sets a Jekyll theme and excludes `worker/` plus the npm files
+  from the published output, but the live page is hand-authored static HTML
+  rather than Jekyll-templated content. The Worker deploys independently via
+  Wrangler; site pushes never touch it.
 
 ## 4. Project Structure
 
@@ -75,6 +84,8 @@ Adding either requires user approval and a manifest update.
   - `files/` — downloadable `Dario-Car-Resume.pdf`.
   - `images/` — page imagery (`dario.png` is the live avatar; the remaining
     `about/alone/cover_bg_1/sraka/loc` files are unused legacy imagery).
+  - `worker/` — visitor-counter Cloudflare Worker (`counter.js`,
+    `wrangler.jsonc`, `README.md`). Excluded from the Pages build.
 - **Live entry points:** `index.html`, `app.css`, `app.js`.
 - **Config:** `_config.yml` (`theme: jekyll-theme-midnight`) for GitHub
   Pages/Jekyll; inert for the front-matter-free `index.html`. `package.json`,
@@ -87,9 +98,10 @@ Adding either requires user approval and a manifest update.
 
 - `index.html` — Page shell: sticky nav, hero (portrait + CTAs), about, the
   SpecLine card (`#speclne`), experience (`#experience`) with `#positions`
-  container, mailto contact band (`#contact`), footer with `#year`. Sections
-  carry `data-reveal` hooks. Contract: exposes ids `positions`, `year` consumed
-  by `app.js`.
+  container, mailto contact band (`#contact`), footer with `#year` and the
+  `#hits` visitor-count span (`hidden` + `aria-hidden` until a count arrives).
+  Sections carry `data-reveal` hooks. Contract: exposes ids `positions`, `year`,
+  `hits` consumed by `app.js`.
 - `app.js` — IIFE, `"use strict"`. Fetches `POSITIONS_URL`
   (`./data/positions.json`) and renders one group per employer: a header (role,
   employer + optional note, month-year range via `formatMonth`) followed by
@@ -97,7 +109,18 @@ Adding either requires user approval and a manifest update.
   description, tech stack) or a direct description + stack. Sets the footer year
   and runs `createRevealer()` — an IntersectionObserver (threshold 0.15,
   staggered) that also observes the dynamically added groups. Fails to a
-  "Positions unavailable" message on fetch error.
+  "Positions unavailable" message on fetch error. Also fires `loadHitCount()`
+  without awaiting it, so the counter can never delay page content.
+- `loadHitCount()` (in `app.js`) — Calls `POST https://count.car.hr/hit` on the
+  first visit of a UTC day (tracked in `localStorage["carhr:hits-seen"]`) and
+  `GET https://count.car.hr` otherwise, then writes the total into `#hits` and
+  logs a styled console line. Every failure path is silent by design: a dead
+  endpoint must not print an error into the console this feature writes to.
+- `worker/counter.js` — Cloudflare Worker. `GET /` reads the total; `POST /hit`
+  increments once per visitor per 36h, gated on an allow-listed `Origin` and a
+  bot user-agent filter. Both return `{ total, counted }`. Visitor identity is
+  `SHA-256(HASH_SALT | UTC date | IP)` truncated to 12 bytes with a 36h TTL — no
+  raw IPs, no cookies. Contract owner for the JSON shape `app.js` consumes.
 - `data/positions.json` — Array of employer objects: `employer`, `role`,
   optional `note` (e.g. "Contract"), `start`/`end` (`YYYY-MM` or `Present`),
   and either an `engagements` array (`client`, `title`, `location`,
@@ -114,8 +137,10 @@ Adding either requires user approval and a manifest update.
   is ready) → sets footer year → binds the reveal observer to static
   `[data-reveal]` elements → fetch JSON → `renderPositions()` appends all rows →
   observer re-binds to the new rows.
-- **State:** None persisted; no storage, cookies, or navigation state. Reveal
-  state is per-element (revealed once, then unobserved).
+- **State:** One `localStorage` key, `carhr:hits-seen` (a `YYYY-MM-DD` stamp),
+  so a repeat visit reads the counter instead of incrementing it. No cookies and
+  no navigation state. Reveal state is per-element (revealed once, then
+  unobserved). The visit total itself lives in Workers KV, not in the page.
 - **Error propagation:** Fetch/parse failures are caught; the UI shows a
   fallback message and the error is logged via `console.warn`.
 
@@ -126,7 +151,13 @@ Adding either requires user approval and a manifest update.
   browser APIs.
 - **External resources:** Google Fonts (Instrument Serif, Libre Franklin, Space
   Mono) loaded from `fonts.googleapis.com` / `fonts.gstatic.com` at runtime.
+- **External services (own infrastructure):** Cloudflare Workers + Workers KV
+  behind `https://count.car.hr`, free tier. Limits: 100k Worker requests/day,
+  100k KV reads/day, 1k KV writes/day. A counted visit costs 2 KV writes, so
+  ~500 new visitors/day is the ceiling before the total stops advancing.
 - **Dev dependencies:** `prettier` (formatter). Not shipped to the page.
+  `wrangler` is used via `npx wrangler@4` for Worker deploys only and is
+  deliberately absent from `package.json`.
 - **Removed:** the vendored legacy template stack (jQuery, Bootstrap,
   FlexSlider, Owl Carousel, Waypoints, countTo, Modernizr, Respond.js, icomoon)
   was deleted in `documentation/changes/remove-legacy-template-assets.md`.
@@ -178,7 +209,7 @@ Cross-project rules (always apply):
 
 ## 10. Technical Decisions & Constraints
 
-- **Static-only hosting (GitHub Pages, `www.kotei.hr`).** Trade-off: zero
+- **Static-only hosting (GitHub Pages, `car.hr`).** Trade-off: zero
   backend cost and simple deploys, at the price of no server-side logic;
   dynamic content must be client-fetched static JSON.
 - **Content in `data/positions.json` rather than hardcoded HTML.** Trade-off:
@@ -196,3 +227,20 @@ Cross-project rules (always apply):
 - **No test or lint tooling.** Trade-off: minimal friction for a small personal
   site; the cost is no automated safety net. Adding either is a user-approved
   decision.
+- **Visitor counter on an own Cloudflare Worker + KV rather than a third-party
+  counter API.** Trade-off: the traffic data stays on infrastructure the owner
+  controls and there is no vendor that can disappear or add tracking, at the
+  cost of one more thing to deploy and a manual `wrangler` step outside the
+  Pages flow. A hosted counter badge would have been zero-setup but would have
+  handed visit data to an unrelated third party.
+- **KV read-modify-write for the total, accepting an approximate count.**
+  Trade-off: stays on the free tier, at the cost of losing an increment when two
+  visits land in the same ~60s KV cache window at one colo. Durable Objects
+  would count exactly but are not free. The number is decoration, so drift is
+  acceptable; this is recorded so nobody later reads it as an analytics figure.
+- **Counter fails silently and stays hidden.** Trade-off: a broken or
+  rate-limited endpoint is invisible to visitors, at the cost of no in-page
+  signal when it breaks (check `wrangler tail` or the Cloudflare dashboard).
+- **Hashed, salted, expiring visitor keys instead of cookies or an analytics
+  vendor.** Trade-off: no consent banner is required and no raw IP is stored, at
+  the cost of coarse dedupe (per-IP, 36h) that merges visitors behind one NAT.
