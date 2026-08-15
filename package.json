@@ -5,7 +5,8 @@
   "description": "Site for car.hr - Dario Car.",
   "scripts": {
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "resume:pdf": "./scripts/resume-pdf.sh"
   },
   "devDependencies": {
     "prettier": "^3.9.4"

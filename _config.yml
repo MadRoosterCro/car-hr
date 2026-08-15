@@ -4,6 +4,7 @@ theme: jekyll-theme-midnight
 # are repeated here alongside the Worker source.
 exclude:
   - worker/
+  - scripts/
   - node_modules/
   - package.json
   - package-lock.json

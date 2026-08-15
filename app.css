@@ -382,19 +382,42 @@ main {
 
 .contactBig {
   display: inline-block;
+  margin: 0;
   font-family: var(--serif);
   font-size: 44px;
   line-height: 1.05;
   color: var(--ink);
-  transition: transform 0.4s var(--ease);
-}
-
-.contactBig:hover {
-  transform: translateY(-2px);
 }
 
 .contactArrow {
   color: var(--accent);
+}
+
+.contactAddr {
+  margin: 14px 0 0;
+  font-family: var(--mono);
+  font-size: 22px;
+  line-height: 1.4;
+  color: var(--ink);
+  word-spacing: 0.08em;
+}
+
+.contactOp {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.contactNote {
+  margin: 16px 0 0;
+  max-width: 42ch;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--body);
+}
+
+.contactRight {
+  display: flex;
+  gap: 22px;
 }
 
 .contactRight .navLink {
@@ -449,7 +472,6 @@ main {
     transition: none;
   }
   .btn,
-  .contactBig,
   .navLink::after {
     transition: none;
   }
@@ -514,6 +536,10 @@ main {
   .contactBig {
     font-size: 36px;
   }
+
+  .contactAddr {
+    font-size: 19px;
+  }
 }
 
 @media (max-width: 560px) {
@@ -565,5 +591,249 @@ main {
 
   .contactBig {
     font-size: 30px;
+  }
+
+  .contactAddr {
+    font-size: 16px;
+  }
+}
+/* ---- Print / PDF resume ----
+   `npm run resume:pdf` renders this stylesheet to files/Dario-Car-Resume.pdf,
+   so the downloadable resume is generated from the live page content.
+   The rules below restructure the marketing page into a CV: the wordmark
+   becomes the document header, the display headline and CTAs drop out, and
+   the two-column label grids collapse to full width. */
+@page {
+  size: A4;
+  margin: 13mm 14mm 12mm;
+}
+
+@media print {
+  :root {
+    --pad-x: 0;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  body {
+    background: #fff;
+    font-size: 10pt;
+    line-height: 1.45;
+  }
+
+  /* Reveal animations never run in print — force the end state. */
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* Screen-only chrome. */
+  .navLinks,
+  .heroTitle,
+  .heroCtas,
+  .contactRight,
+  .hits {
+    display: none !important;
+  }
+
+  /* The wordmark becomes the CV header. */
+  .nav {
+    position: static;
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-bottom: 1pt solid var(--border-25);
+  }
+
+  .navInner {
+    padding: 0 0 8pt;
+  }
+
+  .wordmark {
+    font-size: 26pt;
+  }
+
+  /* Header block: summary left, portrait right, both aligned to the top. */
+  .hero {
+    display: flex;
+    align-items: flex-start;
+    gap: 8mm;
+    padding: 8pt 0 12pt;
+  }
+
+  .heroCopy {
+    flex: 1 1 auto;
+  }
+
+  /* A4 is ~794px, so the 800px breakpoint is live here — pin the portrait
+     order explicitly instead of inheriting the mobile `order: -1`. */
+  .heroPortrait {
+    flex: 0 0 26mm;
+    order: -1;
+    max-width: none;
+  }
+
+  .kicker {
+    margin: 0 0 6pt;
+    font-size: 9pt;
+    letter-spacing: 0.14em;
+  }
+
+  .heroLead {
+    margin: 0;
+    max-width: none;
+    font-size: 10pt;
+  }
+
+  .heroPortrait {
+    aspect-ratio: auto;
+    box-shadow: none;
+  }
+
+  .heroPortrait img {
+    width: 26mm;
+    height: 32mm;
+    object-position: center 18%;
+  }
+
+  /* Label/content grids collapse to full width. */
+  .about,
+  .experience {
+    display: block;
+    padding: 10pt 0;
+  }
+
+  .about {
+    border-top: none;
+  }
+
+  .aboutStatement {
+    margin-top: 4pt;
+    font-size: 12pt;
+    line-height: 1.35;
+  }
+
+  .speclneWrap {
+    padding: 0;
+  }
+
+  /* The dark card burns ink; outline it instead. */
+  .speclne {
+    background: #fff;
+    color: var(--ink);
+    border: 1pt solid var(--border-25);
+    padding: 10pt 12pt;
+  }
+
+  .speclneHead {
+    margin-bottom: 6pt;
+  }
+
+  .speclneTitle {
+    margin: 0 0 6pt;
+    font-size: 20pt;
+  }
+
+  .speclneLabel,
+  .speclneMeta {
+    font-size: 8pt;
+  }
+
+  .speclneBody,
+  .speclneMeta {
+    color: var(--body);
+  }
+
+  .speclneBody {
+    font-size: 10pt;
+    max-width: none;
+  }
+
+  /* Experience is the body of the CV — keep entries whole across pages. */
+  .experience > .sectionLabel {
+    margin-bottom: 2pt;
+  }
+
+  .xpGroup {
+    padding: 10pt 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .xpGroupHead {
+    margin-bottom: 8pt;
+  }
+
+  .xpRole {
+    font-size: 13pt;
+  }
+
+  .xpEngagements {
+    gap: 9pt;
+  }
+
+  .xpEng {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .xpEngHead {
+    font-size: 10.5pt;
+  }
+
+  .xpEngDesc {
+    margin-top: 2pt;
+    max-width: none;
+    font-size: 9.5pt;
+  }
+
+  .xpEngStack,
+  .xpDate {
+    font-size: 8pt;
+  }
+
+  /* Contact: the address is the payload — spell it out plainly. */
+  .contact {
+    display: block;
+    background: none;
+    padding: 10pt 0 0;
+    border-top: 1pt solid var(--border-25);
+    break-inside: avoid;
+  }
+
+  .contactLeft .sectionLabel {
+    margin-bottom: 6pt;
+  }
+
+  .contactBig {
+    font-size: 16pt;
+  }
+
+  .contactAddr {
+    margin-top: 4pt;
+    font-size: 12pt;
+  }
+
+  .contactNote {
+    margin-top: 6pt;
+    max-width: none;
+    font-size: 9pt;
+  }
+
+  .footer {
+    padding: 8pt 0 0;
+    font-size: 8pt;
+  }
+
+  a {
+    text-decoration: none;
+    color: inherit;
   }
 }
