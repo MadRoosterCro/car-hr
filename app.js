@@ -2,10 +2,9 @@
   "use strict";
 
   const POSITIONS_URL = "./data/positions.json";
+  const THEME_KEY = "theme";
   const HITS_URL = "https://count.car.hr";
   const HITS_SEEN_KEY = "carhr:hits-seen";
-  const REVEAL_STAGGER_MS = 55;
-  const REVEAL_STAGGER_CAP = 6;
 
   function el(tag, attrs = {}, children = []) {
     const node = document.createElement(tag);
@@ -58,14 +57,14 @@
     const node = el("div", { class: "xpEng" });
 
     if (!headless && (client || title || location)) {
-      const head = el("div", { class: "xpEngHead" });
+      const head = el("h4", { class: "xpEngHead" });
       if (client) head.append(el("span", { class: "xpClient", text: client }));
       const meta = [title, location].filter(Boolean).join(" · ");
       if (meta) {
         head.append(
           el("span", {
             class: "xpEngMeta",
-            text: (client ? " — " : "") + meta,
+            text: (client ? " · " : "") + meta,
           }),
         );
       }
@@ -98,11 +97,11 @@
       const note = String(job?.note ?? "").trim();
       const range = [formatMonth(job?.start), formatMonth(job?.end)]
         .filter(Boolean)
-        .join(" — ");
+        .join(" – ");
 
       const head = el("div", { class: "xpGroupHead" }, [
         el("div", { class: "xpHeadTop" }, [
-          el("div", { class: "xpRole", text: role || employer || "Role" }),
+          el("h3", { class: "xpRole", text: role || employer || "Role" }),
           el("div", { class: "xpDate", text: range }),
         ]),
       ]);
@@ -128,43 +127,114 @@
     }
   }
 
-  // Reveal-on-scroll. Returns an observe(nodes) function so dynamically added
-  // rows can join after the positions fetch resolves. Falls back to revealing
-  // everything immediately when IntersectionObserver is unavailable.
+  // Hides only elements below the viewport, so nothing visible on load flashes.
+  // Returns observe(nodes) so rows added after the positions fetch can join.
   function createRevealer() {
-    if (!("IntersectionObserver" in window)) {
-      return (nodes) => nodes.forEach((n) => n.classList.add("isVisible"));
-    }
+    if (!("IntersectionObserver" in window)) return () => {};
 
     const observer = new IntersectionObserver(
       (entries, obs) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          const node = entry.target;
-          const index = Number(node.dataset.revealIndex || 0);
-          node.style.transitionDelay =
-            Math.min(index, REVEAL_STAGGER_CAP) * REVEAL_STAGGER_MS + "ms";
-          node.classList.add("isVisible");
-          obs.unobserve(node);
+          entry.target.classList.add("isVisible");
+          obs.unobserve(entry.target);
         }
       },
-      { threshold: 0.15, rootMargin: "0px 0px -8% 0px" },
+      { threshold: 0.1, rootMargin: "0px 0px -5% 0px" },
     );
 
     return (nodes) => {
-      nodes.forEach((node, i) => {
-        if (node.dataset.revealBound) return;
+      for (const node of nodes) {
+        if (node.dataset.revealBound) continue;
         node.dataset.revealBound = "1";
-        node.dataset.revealIndex = String(i);
+        if (node.getBoundingClientRect().top < window.innerHeight) continue;
+        node.classList.add("willReveal");
         observer.observe(node);
-      });
+      }
     };
   }
 
-  // Visitor counter (see worker/). Deliberately quiet: a near-invisible footer
-  // number that surfaces on hover, plus a console line for anyone who opens
-  // devtools. Failures are swallowed rather than logged — a dead endpoint must
-  // not print an error into the console this feature writes to.
+  // Theme preference: "light", "dark", or "system" (default). The inline
+  // script in <head> applies it before first paint; this keeps it in sync.
+  function initThemeSwitch() {
+    const group = document.getElementById("themeSwitch");
+    if (!group) return;
+
+    const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+    const readPreference = () => {
+      try {
+        const saved = localStorage.getItem(THEME_KEY);
+        return saved === "light" || saved === "dark" ? saved : "system";
+      } catch {
+        return "system";
+      }
+    };
+    const apply = (preference) => {
+      const dark =
+        preference === "dark" ||
+        (preference === "system" && systemDark.matches);
+      if (dark) document.documentElement.setAttribute("data-theme", "dark");
+      else document.documentElement.removeAttribute("data-theme");
+    };
+
+    let preference = readPreference();
+    const current = group.querySelector(`input[value="${preference}"]`);
+    if (current) current.checked = true;
+    group.dataset.choice = preference;
+    apply(preference);
+
+    group.addEventListener("change", (event) => {
+      preference = event.target.value;
+      try {
+        localStorage.setItem(THEME_KEY, preference);
+      } catch {
+        // Storage can be blocked; the choice still applies for this visit.
+      }
+      group.dataset.choice = preference;
+      if (document.startViewTransition) {
+        document.startViewTransition(() => apply(preference));
+      } else {
+        apply(preference);
+      }
+    });
+    systemDark.addEventListener("change", () => apply(preference));
+
+    group.hidden = false;
+  }
+
+  // Header hairline once scrolled, and aria-current on the nav link whose
+  // section crosses the middle of the viewport.
+  function initNav() {
+    const nav = document.querySelector(".nav");
+    if (nav) {
+      const sync = () => nav.classList.toggle("isScrolled", window.scrollY > 8);
+      sync();
+      window.addEventListener("scroll", sync, { passive: true });
+    }
+
+    if (!("IntersectionObserver" in window)) return;
+    const linkBySection = new Map();
+    for (const link of document.querySelectorAll('.navLinks a[href^="#"]')) {
+      const section = document.getElementById(
+        link.getAttribute("href").slice(1),
+      );
+      if (section) linkBySection.set(section, link);
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const link = linkBySection.get(entry.target);
+          if (entry.isIntersecting) link.setAttribute("aria-current", "true");
+          else link.removeAttribute("aria-current");
+        }
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    for (const section of linkBySection.keys()) observer.observe(section);
+  }
+
+  // Visitor counter (see worker/). Quiet by design: a faint footer number plus
+  // a console line. Failures are swallowed so a dead endpoint logs nothing.
   async function loadHitCount() {
     const node = document.getElementById("hits");
     if (!node) return;
@@ -194,14 +264,14 @@
       }
 
       const pretty = total.toLocaleString("en-US");
-      node.textContent = `· ${pretty}`;
+      node.textContent = ` · ${pretty}`;
       node.title = `${pretty} visits`;
       node.hidden = false;
 
       console.log(
         `%ccar.hr%c  ${counted ? `you are visitor no. ${pretty}` : `${pretty} visits so far`}`,
         "font-weight:700;letter-spacing:0.08em",
-        "color:#7a746c",
+        "color:#5b6170",
       );
     } catch {
       // Offline, blocked, or the Worker is down: leave the footer as-is.
@@ -212,11 +282,14 @@
     const year = document.getElementById("year");
     if (year) year.textContent = String(new Date().getFullYear());
 
-    const observe = createRevealer();
-    observe(Array.from(document.querySelectorAll("[data-reveal]")));
+    initThemeSwitch();
+    initNav();
 
     // Fire-and-forget: the counter must never delay or block the page content.
     void loadHitCount();
+
+    const observe = createRevealer();
+    observe(Array.from(document.querySelectorAll("[data-reveal]")));
 
     const container = document.getElementById("positions");
     if (!container) return;
@@ -226,10 +299,16 @@
       if (!res.ok) throw new Error(`Failed to load positions (${res.status})`);
       const data = await res.json();
       renderPositions(container, Array.isArray(data) ? data : []);
+      container.removeAttribute("aria-busy");
       observe(Array.from(container.querySelectorAll("[data-reveal]")));
     } catch (err) {
+      container.removeAttribute("aria-busy");
       container.replaceChildren(
-        el("p", { class: "muted", text: "Positions unavailable right now." }),
+        el("p", {
+          class: "muted",
+          role: "status",
+          text: "Positions unavailable right now.",
+        }),
       );
       // Keep a console signal for debugging without impacting UI.
       console.warn(err);

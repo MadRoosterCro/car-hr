@@ -9,7 +9,7 @@
         "client": "breezesim.com",
         "title": "Tech Lead",
         "location": "London, UK",
-        "description": "Owned the greenfield native app end to end — backend and native client, zero to MVP in about a month, now heading to launch. Also maintaining the existing web app and delivery processes.",
+        "description": "Owned the greenfield native app end to end, backend and native client. Zero to MVP in about a month, now heading to launch. Also maintaining the existing web app and delivery processes.",
         "stack": [
           "React Native",
           "Shopify",
@@ -23,7 +23,7 @@
         "client": "banzai.io",
         "title": "Engineering Manager",
         "location": "Seattle, US",
-        "description": "Led a cross-functional team on Banzai's video editing product — cut export time by ~60% and doubled release cadence. Built the cross-product identity provider now being rolled out across Banzai's suite.",
+        "description": "Led a cross-functional team on Banzai's video editing product. Cut export time by ~60% and doubled release cadence. Built the cross-product identity provider now being rolled out across Banzai's suite.",
         "stack": [
           "Next.js",
           "TypeScript",

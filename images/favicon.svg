@@ -1,13 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="12" fill="#1a1714" />
-  <text
-    x="32"
-    y="45"
-    font-family="Georgia, 'Times New Roman', serif"
-    font-size="38"
-    fill="#c14724"
-    text-anchor="middle"
-  >
-    D
-  </text>
+  <rect width="64" height="64" rx="12" fill="#0E0E12" />
+  <path
+    fill="#E5352B"
+    fill-rule="evenodd"
+    d="M19 14H31A18 18 0 0 1 31 50H19ZM27 22V42H31A10 10 0 0 0 31 22Z"
+  />
 </svg>
