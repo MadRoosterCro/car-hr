@@ -7,7 +7,8 @@ On conflict: this file wins on project facts; `CLAUDE.md` wins on process.
 
 ## 1. Project Overview
 
-- **Purpose:** Personal CV / portfolio site for Dario Car. Editorial one-pager:
+- **Purpose:** Personal CV / portfolio site for Dario Car, styled with the
+  Kotei tokens (see `documentation/features/kotei-identity/work.md`). One-pager:
   sticky nav, hero (portrait + statement), an "about" note, a featured-project
   card (SpecLine), a data-driven experience list, and an obfuscated contact
   band (address spelled out as text, no `mailto:` link, to deter scrapers).
@@ -58,9 +59,10 @@ Adding either requires user approval and a manifest update.
   fetches `data/positions.json` and renders the experience list into the DOM.
 - **Layers:**
   - `index.html` — page structure and static content.
-  - `app.css` — presentation: design tokens (`:root` custom properties), layout
-    grids, typography (three Google Fonts), hover motion, scroll-reveal states,
-    responsive rules, and the `@media print` block that restructures the page
+  - `app.css` — presentation: self-hosted `@font-face` rules, Kotei design
+    tokens (`:root` plus a `[data-theme="dark"]` block), layout grids, motion
+    limited to `transform`/`opacity`, the footer theme switch, responsive
+    rules, and the `@media print` block that restructures the page
     into the CV rendered by `npm run resume:pdf`.
   - `app.js` — data fetch, year-range formatting, experience-row rendering, and
     the IntersectionObserver scroll-reveal.
@@ -70,8 +72,8 @@ Adding either requires user approval and a manifest update.
 - **Concurrency/async:** Single async `load()` on `DOMContentLoaded`; one
   `fetch` for positions with try/catch fallback UI; an IntersectionObserver
   reveals `[data-reveal]` elements once on scroll (immediate-reveal fallback).
-- **External resources:** Google Fonts (Instrument Serif, Libre Franklin, Space
-  Mono) loaded from `fonts.googleapis.com` per visit; `https://count.car.hr`
+- **External resources:** Fonts are self-hosted in `fonts/` (Outfit 600, Inter
+  400–600; SIL OFL). `https://count.car.hr`
   (own Cloudflare Worker) for the visitor count, called once per page load.
 - **Deployment:** Push to `main` on GitHub triggers GitHub Pages publish.
   `_config.yml` sets a Jekyll theme and excludes `worker/` plus the npm files
@@ -91,8 +93,11 @@ Adding either requires user approval and a manifest update.
     hand-authored; regenerate rather than editing.
   - `scripts/` — `resume-pdf.sh`, the resume renderer. Excluded from the Pages
     build.
-  - `images/` — page imagery. `dario.jpg` (190 KB) is the live hero portrait,
-    `og.jpg` the 1200×630 social card, `favicon.svg` the tab icon. `dario.png`
+  - `fonts/` — self-hosted woff2 files.
+  - `images/` — page imagery. The live portrait is `dario-{640,960,1280}` in
+    AVIF and WebP with `dario-960.jpg` as fallback; `dario.jpg` is no longer
+    referenced. `og.jpg` is the 1200×630 social card, `favicon.svg` the tab
+    icon, `apple-touch-icon.png` the touch icon. `dario.png`
     (4.5 MB) is the unoptimised source the JPEGs are derived from and is no
     longer referenced; `about/alone/cover_bg_1/sraka/loc` are unused legacy
     imagery.
@@ -113,7 +118,9 @@ Adding either requires user approval and a manifest update.
   container, obfuscated contact band (`#contact`), footer with `#year` and the
   `#hits` visitor-count span (`hidden` + `aria-hidden` until a count arrives).
   Sections carry `data-reveal` hooks. Contract: exposes ids `positions`, `year`,
-  `hits` consumed by `app.js`.
+  `hits`, `themeSwitch` consumed by `app.js`. The footer holds the light / dark
+  / system theme switch; the choice is stored in `localStorage["theme"]` and
+  applied before first paint by an inline `<head>` script.
 - `app.js` — IIFE, `"use strict"`. Fetches `POSITIONS_URL`
   (`./data/positions.json`) and renders one group per employer: a header (role,
   employer + optional note, month-year range via `formatMonth`) followed by
