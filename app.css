@@ -597,6 +597,22 @@ p,
   color: var(--color-text-muted);
 }
 
+.speclneMore {
+  margin-top: var(--space-3);
+}
+
+.projectList {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.projectList .xpEngDesc {
+  margin-bottom: 0;
+}
+
 /* ---- Experience ---- */
 .experience {
   padding: var(--space-12) var(--pad-x);
@@ -1269,6 +1285,26 @@ p,
     max-width: none;
     font-size: 9.5pt;
     color: var(--color-text);
+  }
+
+  /* Link shares the last text line, so page 1 keeps room for the first
+     BitLegion engagement under its header. */
+  .speclneBody {
+    display: inline;
+  }
+
+  .speclneMore .navLink {
+    min-height: 0;
+    font-size: 9.5pt;
+  }
+
+  .projectList {
+    gap: 7pt;
+    margin-top: 5pt;
+  }
+
+  .projectList li {
+    break-inside: avoid;
   }
 
   .experience .sectionLabel {

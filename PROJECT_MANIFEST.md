@@ -10,8 +10,8 @@ On conflict: this file wins on project facts; `CLAUDE.md` wins on process.
 - **Purpose:** Personal CV / portfolio site for Dario Car, styled with the
   Kotei tokens (see `documentation/features/kotei-identity/work.md`). One-pager:
   sticky nav, hero (portrait + statement), an "about" note, a featured-project
-  card (SpecLine), a data-driven experience list, and an obfuscated contact
-  band (address spelled out as text, no `mailto:` link, to deter scrapers).
+  card (Sonda), a data-driven experience list, a static "Other projects" list,
+  and an obfuscated contact band (address spelled out as text, no `mailto:` link, to deter scrapers).
 - **Primary users:** Recruiters, hiring managers, and professional contacts
   visiting the public site.
 - **Load-bearing constraint:** Served as static files by GitHub Pages at the
@@ -114,8 +114,9 @@ Adding either requires user approval and a manifest update.
 ## 5. Key Modules & Components
 
 - `index.html` — Page shell: sticky nav, hero (portrait + CTAs), about, the
-  SpecLine card (`#speclne`), experience (`#experience`) with `#positions`
-  container, obfuscated contact band (`#contact`), footer with `#year` and the
+  Sonda card (`#projects`, classes still named `speclne`), experience
+  (`#experience`) with `#positions` container, static "Other projects" list
+  (`.projectList`), obfuscated contact band (`#contact`), footer with `#year` and the
   `#hits` visitor-count span (`hidden` + `aria-hidden` until a count arrives).
   Sections carry `data-reveal` hooks. Contract: exposes ids `positions`, `year`,
   `hits`, `themeSwitch` consumed by `app.js`. The footer holds the light / dark
