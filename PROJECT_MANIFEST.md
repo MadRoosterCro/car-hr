@@ -9,9 +9,9 @@ On conflict: this file wins on project facts; `CLAUDE.md` wins on process.
 
 - **Purpose:** Personal CV / portfolio site for Dario Car, styled with the
   Kotei tokens (see `documentation/features/kotei-identity/work.md`). One-pager:
-  sticky nav, hero (portrait + statement), an "about" note, a featured-project
-  card (Sonda), a data-driven experience list, a static "Other projects" list,
-  and an obfuscated contact band (address spelled out as text, no `mailto:` link, to deter scrapers).
+  sticky nav, hero (portrait + statement), an "about" note, the featured
+  Sonda card, a data-driven experience list, expandable cards for the other
+  projects, and an obfuscated contact band (address spelled out as text, no `mailto:` link, to deter scrapers).
 - **Primary users:** Recruiters, hiring managers, and professional contacts
   visiting the public site.
 - **Load-bearing constraint:** Served as static files by GitHub Pages at the
@@ -97,7 +97,9 @@ Adding either requires user approval and a manifest update.
   - `images/` — page imagery. The live portrait is `dario-{640,960,1280}` in
     AVIF and WebP with `dario-960.jpg` as fallback; `dario.jpg` is no longer
     referenced. `og.jpg` is the 1200×630 social card, `favicon.svg` the tab
-    icon, `apple-touch-icon.png` the touch icon. `dario.png`
+    icon, `apple-touch-icon.png` the touch icon.
+    `{sonda,foramea}-*-{light,dark}.webp` (1120×700) are the project card
+    screenshots: Sonda from its README, Foramea from the design mockup. `dario.png`
     (4.5 MB) is the unoptimised source the JPEGs are derived from and is no
     longer referenced; `about/alone/cover_bg_1/sraka/loc` are unused legacy
     imagery.
@@ -114,9 +116,9 @@ Adding either requires user approval and a manifest update.
 ## 5. Key Modules & Components
 
 - `index.html` — Page shell: sticky nav, hero (portrait + CTAs), about, the
-  Sonda card (`#projects`, classes still named `speclne`), experience
-  (`#experience`) with `#positions` container, static "Other projects" list
-  (`.projectList`), obfuscated contact band (`#contact`), footer with `#year` and the
+  featured Sonda card (`#projects`, always dark), experience (`#experience`)
+  with `#positions` container, "Other projects" (`.projects`, one `.projectCard`
+  each), obfuscated contact band (`#contact`), footer with `#year` and the
   `#hits` visitor-count span (`hidden` + `aria-hidden` until a count arrives).
   Sections carry `data-reveal` hooks. Contract: exposes ids `positions`, `year`,
   `hits`, `themeSwitch` consumed by `app.js`. The footer holds the light / dark
@@ -131,6 +133,11 @@ Adding either requires user approval and a manifest update.
   staggered) that also observes the dynamically added groups. Fails to a
   "Positions unavailable" message on fetch error. Also fires `loadHitCount()`
   without awaiting it, so the counter can never delay page content.
+- `initProjectCards()` (in `app.js`) — Toggles each `.projectCard` in place
+  (`data-open` plus `aria-expanded`); several can be open. Escape closes the
+  card holding focus and returns focus to its button; `#<card id>` in the URL
+  opens that card on load. The inline `<head>` script sets `html.js`; without it
+  every card is open. Print shows only the closed cards.
 - `loadHitCount()` (in `app.js`) — Calls `POST https://count.car.hr/hit` on the
   first visit of a UTC day (tracked in `localStorage["carhr:hits-seen"]`) and
   `GET https://count.car.hr` otherwise, then writes the total into `#hits` and

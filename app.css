@@ -103,7 +103,7 @@
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Dark theme (used by the SpecLine card) */
+/* Dark theme */
 [data-theme="dark"] {
   --color-bg: var(--kotei-ink);
   --color-bg-alt: #1a1a20;
@@ -510,22 +510,49 @@ p,
   color: var(--color-text);
 }
 
-/* ---- SpecLine ---- */
-.speclneWrap {
+/* ---- Project cards ----
+   Expand in place. Without JavaScript every card is simply open. */
+.featured {
   padding: 0 var(--pad-x);
 }
 
-.speclne {
+.projects {
+  padding: 0 var(--pad-x) var(--space-12);
+}
+.projects .sectionLabel {
+  margin-bottom: var(--space-4);
+}
+.projectGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+@media (min-width: 720px) {
+  .projectGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+.projectCard {
+  --card-pad: 24px;
+  --card-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-panel: 320ms;
+  --t-content: 240ms;
   position: relative;
   overflow: hidden;
-  background: var(--color-bg);
-  color: var(--color-text);
-  padding: var(--space-6);
+  container-type: inline-size;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
+  background: var(--color-bg);
+  transition: border-color 160ms ease;
 }
-
+.projectCard:hover,
+.projectCard[data-open="true"] {
+  border-color: var(--color-text);
+}
 /* Oversized k-arm cut-out, one step off the card background. */
-.speclne::after {
+.projectCard::after {
   content: "";
   position: absolute;
   top: -10%;
@@ -543,74 +570,275 @@ p,
     0 63.2%
   );
   pointer-events: none;
+  transition:
+    top var(--t-panel) var(--card-ease),
+    right var(--t-panel) var(--card-ease),
+    height var(--t-panel) var(--card-ease);
 }
 
-/* On a dark page the card steps up one surface so it still reads as a card. */
-[data-theme="dark"] .speclne {
-  background: var(--color-bg-alt);
+/* Opening zooms the arm across to the left. Sized by card width so short and
+   tall cards move alike; the percentages keep it covering very tall ones. */
+.projectCard[data-open="true"]::after {
+  top: min(-18.6cqi, -10%);
+  right: 10cqi;
+  height: max(224cqi, 120%);
 }
 
-[data-theme="dark"] .speclne::after {
-  background: var(--color-bg);
-}
-
-.speclne > * {
+.projectCard > * {
   position: relative;
   z-index: 1;
 }
 
-.speclneHead {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
+/* Always dark (data-theme on the element). */
+.projectFeatured {
+  --card-pad: clamp(24px, 3.4vw, 48px);
+  color: var(--color-text);
 }
 
-.speclneLabel {
-  font-size: var(--text-xs);
+.projectFeatured:hover,
+.projectFeatured[data-open="true"] {
+  border-color: var(--color-text-muted);
+}
+
+/* On a dark page Sonda steps up one surface: the inverse of the other cards. */
+[data-theme="dark"] .projectFeatured {
+  background: var(--color-bg-alt);
+}
+
+[data-theme="dark"] .projectFeatured::after {
+  background: var(--color-bg);
+}
+
+.projectHeading {
+  margin: 0;
+  font: inherit;
+}
+.projectToggle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 16px;
+  width: 100%;
+  margin: 0;
+  padding: var(--card-pad);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.projectToggle:focus-visible,
+.projectLink:focus-visible {
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: 3px;
+}
+/* The card clips its overflow, so the ring sits inside. */
+.projectToggle:focus-visible {
+  outline-offset: -4px;
+  border-radius: var(--radius-card);
+}
+.projectStatus {
+  grid-column: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
   font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--color-accent-text);
-}
-
-.speclneMeta {
-  font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
-
-.speclneTitle {
-  margin: 0 0 var(--space-2);
+.projectStatus::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+.projectIcon {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -10px -10px 0 0;
+}
+.projectIcon svg {
+  width: 14px;
+  height: 21px;
+  fill: var(--color-accent);
+  transform: rotate(180deg);
+  transition: transform var(--t-panel) var(--card-ease);
+}
+.projectCard[data-open="true"] .projectIcon svg {
+  transform: rotate(270deg);
+}
+.projectName {
+  grid-column: 1;
   font-family: var(--font-heading);
+  font-size: 1.75rem;
   font-weight: 600;
-  font-size: var(--text-3xl);
-  line-height: var(--leading-heading);
+  line-height: 1.15;
   letter-spacing: var(--tracking-heading);
 }
-
-.speclneBody {
-  margin: 0;
-  max-width: 62ch;
-  font-size: var(--text-md);
+.projectFeatured .projectName {
+  font-size: clamp(2.25rem, 4.6vw, 3.75rem);
+  line-height: 1.05;
+}
+.projectLine {
+  grid-column: 1 / -1;
+  max-width: 60ch;
+  font-size: var(--text-sm);
   line-height: var(--leading-body);
   color: var(--color-text-muted);
 }
-
-.speclneMore {
-  margin-top: var(--space-3);
+/* Room for the longest line at each width keeps the small cards equal while
+   each one can still expand on its own. */
+.projectCard:not(.projectFeatured) .projectLine {
+  min-height: 3lh;
 }
 
-.projectList {
+@media (min-width: 480px) and (max-width: 719px), (min-width: 960px) {
+  .projectCard:not(.projectFeatured) .projectLine {
+    min-height: 2lh;
+  }
+}
+
+@media (max-width: 359px) {
+  .projectCard:not(.projectFeatured) .projectLine {
+    min-height: 4lh;
+  }
+}
+
+.projectFeatured .projectLine {
+  font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+}
+
+/* Height animates through the grid row; content fades and rises after it. */
+.projectPanel {
   display: grid;
-  gap: var(--space-4);
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--t-panel) var(--card-ease),
+    visibility 0s linear var(--t-panel);
+}
+.projectCard[data-open="true"] .projectPanel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.projectClip {
+  min-height: 0;
+  overflow: hidden;
+}
+.projectBody {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 40px;
+  margin: 0 var(--card-pad);
+  padding: 24px 0 var(--card-pad);
+  border-top: 1px solid var(--color-border);
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity var(--t-content) ease,
+    transform var(--t-content) var(--card-ease);
+}
+.projectCard[data-open="true"] .projectBody {
+  opacity: 1;
+  transform: none;
+  transition-delay: 80ms;
+}
+.projectText {
+  flex: 1 1 320px;
+  min-width: 0;
+  max-width: 62ch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+.projectText p {
   margin: 0;
-  padding: 0;
-  list-style: none;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+.projectLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-accent-text);
+}
+.githubIcon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+@media (max-width: 479px) {
+  .projectStatusMore {
+    display: none;
+  }
+}
+.projectLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.projectShots {
+  flex: 999 1 360px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+.projectShot {
+  margin: 0;
+}
+.projectShot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
+}
+.projectShot figcaption {
+  margin-top: 8px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--color-text-muted);
 }
 
-.projectList .xpEngDesc {
-  margin-bottom: 0;
+/* The theme switch can differ from the system theme, so <picture> media
+   queries cannot pick the screenshot. The hidden one is never downloaded. */
+.projectShot .shotDark,
+[data-theme="dark"] .projectShot .shotLight {
+  display: none;
+}
+[data-theme="dark"] .projectShot .shotDark {
+  display: block;
+}
+
+html:not(.js) .projectPanel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+html:not(.js) .projectBody {
+  opacity: 1;
+  transform: none;
+}
+html:not(.js) .projectIcon {
+  display: none;
 }
 
 /* ---- Experience ---- */
@@ -951,6 +1179,18 @@ p,
     transition: opacity 0.3s ease;
   }
 
+  .projectCard,
+  .projectCard::after,
+  .projectPanel,
+  .projectBody,
+  .projectIcon svg,
+  .projectCard[data-open="true"] :is(.projectPanel, .projectBody) {
+    transition: none;
+  }
+  .projectBody {
+    transform: none;
+  }
+
   .btn,
   .btn:hover,
   .hits,
@@ -1025,6 +1265,10 @@ p,
     padding: var(--space-8) var(--pad-x);
   }
 
+  .projects {
+    padding-bottom: var(--space-8);
+  }
+
   .xpGroup {
     grid-template-columns: 1fr;
   }
@@ -1044,10 +1288,6 @@ p,
 
   .aboutStatement {
     font-size: var(--text-lg);
-  }
-
-  .speclne {
-    padding: var(--space-4);
   }
 
   .contact {
@@ -1097,27 +1337,6 @@ p,
 
   .heroCtas .btn {
     flex: 1 1 auto;
-  }
-
-  .speclne {
-    padding: var(--space-3);
-  }
-
-  .speclne::after {
-    right: calc(var(--space-3) * -1);
-  }
-
-  .speclneHead {
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .speclneTitle {
-    font-size: var(--text-2xl);
-  }
-
-  .speclneBody {
-    font-size: var(--text-sm);
   }
 
   .aboutStatement {
@@ -1180,7 +1399,6 @@ p,
   .heroCtas,
   .contactRight,
   .contact::before,
-  .speclne::after,
   .themeSwitch,
   .hits {
     display: none !important;
@@ -1242,9 +1460,7 @@ p,
     color: var(--color-text);
   }
 
-  .sectionLabel,
-  .speclneLabel,
-  .speclneMeta {
+  .sectionLabel {
     font-size: 7.5pt;
   }
 
@@ -1261,50 +1477,52 @@ p,
     letter-spacing: 0;
   }
 
-  .speclneWrap {
+  /* The CV carries only the closed cards. */
+  .projectPanel,
+  .projectIcon,
+  .projectCard::after {
+    display: none !important;
+  }
+  .featured {
     padding: 0;
   }
-
-  /* A solid dark card wastes ink; print it as an outlined light card. */
-  .speclne {
-    padding: 9pt 12pt;
-    border: 0.75pt solid var(--color-border);
+  .projects {
+    padding: 0 0 9pt;
+  }
+  .projects .sectionLabel {
+    margin-bottom: 6pt;
+  }
+  .projectGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6pt;
+  }
+  .projectCard,
+  .projectCard[data-open="true"] {
+    --card-pad: 8pt 10pt;
+    border-color: var(--color-border);
     border-radius: 6pt;
+    background: none;
+    break-inside: avoid;
+  }
+  .projectToggle {
+    row-gap: 2pt;
+  }
+  .projectStatus {
+    font-size: 7pt;
+  }
+  .projectName,
+  .projectFeatured .projectName {
+    font-size: 13pt;
+    letter-spacing: 0;
+  }
+  .projectCard:not(.projectFeatured) .projectLine {
+    min-height: 0;
   }
 
-  .speclneHead {
-    margin-bottom: 4pt;
-  }
-
-  .speclneTitle {
-    margin: 0 0 4pt;
-    font-size: 15pt;
-  }
-
-  .speclneBody {
+  .projectLine,
+  .projectFeatured .projectLine {
     max-width: none;
     font-size: 9.5pt;
-    color: var(--color-text);
-  }
-
-  /* Link shares the last text line, so page 1 keeps room for the first
-     BitLegion engagement under its header. */
-  .speclneBody {
-    display: inline;
-  }
-
-  .speclneMore .navLink {
-    min-height: 0;
-    font-size: 9.5pt;
-  }
-
-  .projectList {
-    gap: 7pt;
-    margin-top: 5pt;
-  }
-
-  .projectList li {
-    break-inside: avoid;
   }
 
   .experience .sectionLabel {
@@ -1348,6 +1566,8 @@ p,
     padding-left: 9pt;
   }
 
+  /* Single-entry jobs stay whole; longer ones may split between entries. */
+  .xpGroup:not(:has(.xpEng + .xpEng)),
   .xpEng {
     break-inside: avoid;
   }

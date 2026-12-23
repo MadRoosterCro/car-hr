@@ -233,6 +233,31 @@
     for (const section of linkBySection.keys()) observer.observe(section);
   }
 
+  // Project cards expand in place; several can be open at once.
+  function initProjectCards() {
+    const setOpen = (card, open) => {
+      card.dataset.open = String(open);
+      card
+        .querySelector(".projectToggle")
+        .setAttribute("aria-expanded", String(open));
+    };
+
+    for (const card of document.querySelectorAll(".projectCard")) {
+      const toggle = card.querySelector(".projectToggle");
+      if (!toggle) continue;
+      toggle.addEventListener("click", () =>
+        setOpen(card, card.dataset.open !== "true"),
+      );
+      card.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape" || card.dataset.open !== "true") return;
+        setOpen(card, false);
+        toggle.focus();
+      });
+      // Deep link: car.hr/#sonda opens that card.
+      if (window.location.hash === `#${card.id}`) setOpen(card, true);
+    }
+  }
+
   // Visitor counter (see worker/). Quiet by design: a faint footer number plus
   // a console line. Failures are swallowed so a dead endpoint logs nothing.
   async function loadHitCount() {
@@ -284,6 +309,7 @@
 
     initThemeSwitch();
     initNav();
+    initProjectCards();
 
     // Fire-and-forget: the counter must never delay or block the page content.
     void loadHitCount();
@@ -301,6 +327,10 @@
       renderPositions(container, Array.isArray(data) ? data : []);
       container.removeAttribute("aria-busy");
       observe(Array.from(container.querySelectorAll("[data-reveal]")));
+      // The rows just pushed later sections down; return to the linked one.
+      document
+        .getElementById(window.location.hash.slice(1))
+        ?.scrollIntoView({ behavior: "instant" });
     } catch (err) {
       container.removeAttribute("aria-busy");
       container.replaceChildren(
