@@ -98,8 +98,9 @@ Adding either requires user approval and a manifest update.
     AVIF and WebP with `dario-960.jpg` as fallback; `dario.jpg` is no longer
     referenced. `og.jpg` is the 1200×630 social card, `favicon.svg` the tab
     icon, `apple-touch-icon.png` the touch icon.
-    `{sonda,foramea}-*-{light,dark}.webp` (1120×700) are the project card
-    screenshots: Sonda from its README, Foramea from the design mockup. `dario.png`
+    `{sonda,foramea,autogram}-*-{light,dark}.webp` (1120×700) are the project card
+    screenshots: Sonda from its README, Foramea from the design
+    mockup, Autogram from a local run with sample data. `dario.png`
     (4.5 MB) is the unoptimised source the JPEGs are derived from and is no
     longer referenced; `about/alone/cover_bg_1/sraka/loc` are unused legacy
     imagery.
@@ -138,6 +139,8 @@ Adding either requires user approval and a manifest update.
   card holding focus and returns focus to its button; `#<card id>` in the URL
   opens that card on load. The inline `<head>` script sets `html.js`; without it
   every card is open. Print shows only the closed cards.
+  `equalizeProjectRows()` gives cards in one grid row the same open height, on
+  load, on resize and once fonts are ready.
 - `loadHitCount()` (in `app.js`) — Calls `POST https://count.car.hr/hit` on the
   first visit of a UTC day (tracked in `localStorage["carhr:hits-seen"]`) and
   `GET https://count.car.hr` otherwise, then writes the total into `#hits` and

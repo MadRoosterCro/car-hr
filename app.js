@@ -234,6 +234,22 @@
   }
 
   // Project cards expand in place; several can be open at once.
+  // Cards sharing a grid row open to the same height, that of the tallest.
+  // Closed bodies are clipped, not collapsed, so they can be measured too.
+  function equalizeProjectRows(grid) {
+    const bodies = Array.from(grid.querySelectorAll(".projectBody"));
+    for (const body of bodies) body.style.minHeight = "";
+    const columns =
+      getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+    if (columns < 2) return;
+    const heights = bodies.map((body) => body.getBoundingClientRect().height);
+    bodies.forEach((body, i) => {
+      const start = i - (i % columns);
+      const tallest = Math.max(...heights.slice(start, start + columns));
+      body.style.minHeight = `${tallest}px`;
+    });
+  }
+
   function initProjectCards() {
     const setOpen = (card, open) => {
       card.dataset.open = String(open);
@@ -256,6 +272,13 @@
       // Deep link: car.hr/#sonda opens that card.
       if (window.location.hash === `#${card.id}`) setOpen(card, true);
     }
+
+    const grid = document.querySelector(".projectGrid");
+    if (!grid) return;
+    equalizeProjectRows(grid);
+    window.addEventListener("resize", () => equalizeProjectRows(grid));
+    // Web fonts change how the text wraps.
+    document.fonts?.ready.then(() => equalizeProjectRows(grid));
   }
 
   // Visitor counter (see worker/). Quiet by design: a faint footer number plus

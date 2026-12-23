@@ -739,6 +739,8 @@ p,
 .projectBody {
   display: flex;
   flex-wrap: wrap;
+  /* Spare height goes above the screenshots, so they line up across a row. */
+  align-content: space-between;
   gap: 24px 40px;
   margin: 0 var(--card-pad);
   padding: 24px 0 var(--card-pad);
